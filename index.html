@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>КиноНовинки | Свежие фильмы и премьеры</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0a0c12;
+            color: #eef2ff;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* кастомный скролл */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1e2a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 12px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+
+        /* контейнер */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* хедер с градиентом */
+        .hero {
+            background: radial-gradient(ellipse at 70% 30%, #11141f, #03050b);
+            padding: 2rem 0 3rem 0;
+            border-bottom: 1px solid rgba(79, 70, 229, 0.3);
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #4f46e5, #a855f7, #ec489a);
+        }
+        .header-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .logo p {
+            font-size: 0.85rem;
+            color: #8b92b0;
+            margin-top: 4px;
+        }
+        .refresh-btn {
+            background: rgba(79, 70, 229, 0.2);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(79, 70, 229, 0.6);
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #e0e7ff;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        .refresh-btn:hover {
+            background: #4f46e5;
+            border-color: #818cf8;
+            color: white;
+            transform: scale(0.97);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            background: #1e1f2e;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* фильтры */
+        .filters {
+            margin: 2rem 0 1.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: #171c2a;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #b9c3e0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .filter-btn.active {
+            background: #4f46e5;
+            color: white;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.5);
+        }
+        .filter-btn:hover:not(.active) {
+            background: #2d3348;
+            color: #eef2ff;
+        }
+        .search-box {
+            background: #11141f;
+            border: 1px solid #2d3348;
+            border-radius: 48px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            width: 180px;
+        }
+        .search-box input::placeholder {
+            color: #5e6a8b;
+        }
+
+        /* карточная сетка */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin: 2rem 0 3rem;
+        }
+        .movie-card {
+            background: #0f111c;
+            border-radius: 28px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.3s;
+            border: 1px solid rgba(79, 70, 229, 0.25);
+            backdrop-filter: blur(2px);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+        .movie-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.6);
+            border-color: #4f46e580;
+        }
+        .poster {
+            height: 360px;
+            background: linear-gradient(145deg, #1a1e2c, #0b0e17);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f5a85;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+            padding: 1rem;
+        }
+        .poster span {
+            background: rgba(0,0,0,0.5);
+            padding: 6px 12px;
+            border-radius: 60px;
+        }
+        .badge-year {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #ffd966;
+        }
+        .movie-info {
+            padding: 1.2rem 1.2rem 1.5rem;
+            flex: 1;
+        }
+        .movie-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+        .movie-meta {
+            display: flex;
+            gap: 14px;
+            font-size: 0.75rem;
+            color: #9aa2c0;
+            margin: 8px 0 10px;
+            flex-wrap: wrap;
+        }
+        .rating {
+            background: #1f2937;
+            border-radius: 30px;
+            padding: 2px 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            color: #fbbf24;
+        }
+        .genre {
+            background: #1f1f2e;
+            border-radius: 30px;
+            padding: 2px 10px;
+        }
+        .desc {
+            font-size: 0.8rem;
+            color: #b9c3e0;
+            margin: 12px 0 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .premiere-badge {
+            background: #ec489a20;
+            border-left: 3px solid #ec489a;
+            padding: 6px 8px;
+            font-size: 0.7rem;
+            margin-top: 12px;
+            border-radius: 8px;
+            color: #f9a8d4;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #0c0f18;
+            border-radius: 48px;
+            margin: 2rem 0;
+            color: #7c85aa;
+        }
+
+        /* модалка деталей */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #0f1222;
+            border-radius: 40px;
+            max-width: 520px;
+            width: 100%;
+            border: 1px solid #4f46e5;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .modal-header {
+            padding: 1.2rem 1.5rem;
+            background: #070915;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d3348;
+        }
+        .modal-header h3 {
+            font-size: 1.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #1e2438;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #6d789e;
+        }
+        @media (max-width: 680px) {
+            .container { padding: 0 16px; }
+            .movie-title { font-size: 1.2rem; }
+            .poster { height: 280px; }
+        }
+        button {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🎬 КиноНовинки</h1>
+                <p>свежие премьеры и громкие релизы</p>
+            </div>
+            <div class="status-badge">
+                <span class="dot"></span>
+                <span id="updateStatus">Обновлено сейчас</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filters">
+        <div class="filter-group">
+            <button data-filter="all" class="filter-btn active">🔥 Все новинки</button>
+            <button data-filter="2024" class="filter-btn">2024 — 2025</button>
+            <button data-filter="high_rated" class="filter-btn">⭐ Высокий рейтинг</button>
+            <button data-filter="blockbuster" class="filter-btn">💥 Блокбастеры</button>
+        </div>
+        <div class="search-box">
+            🔍 <input type="text" id="searchInput" placeholder="Поиск фильма...">
+        </div>
+    </div>
+
+    <div id="moviesContainer" class="movies-grid">
+        <!-- карточки будут загружены динамически -->
+        <div style="text-align:center; padding: 3rem;">Загрузка кинопремьер...</div>
+    </div>
+</div>
+
+<div id="movieModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">Название</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- детали -->
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>🎥 База новинок кино • Самые ожидаемые и свежие релизы • Обновления еженедельно</p>
+</div>
+
+<script>
+    // ------ БАЗА ДАННЫХ НОВЫХ ФИЛЬМОВ (имитация API с "новыми фильмами") ------
+    // Здесь собраны премьеры последних месяцев и грядущие громкие новинки
+    const moviesDatabase = [
+        { id: 1, title: "Дюна: Часть вторая", year: 2024, rating: 8.7, genre: "Фантастика, Эпик", description: "Продолжение эпической саги Пола Атрейдеса. Месть, пророчества и битва за Арракис.", posterEmoji: "🏜️🐛", isBlockbuster: true, premiereDate: "Март 2024" },
+        { id: 2, title: "Головоломка 2", year: 2024, rating: 8.3, genre: "Мультфильм, Комедия", description: "Новые эмоции в голове Райли: тревога, зависть и скука вступают в игру.", posterEmoji: "😡😭🤩", isBlockbuster: true, premiereDate: "Июнь 2024" },
+        { id: 3, title: "Дэдпул и Росомаха", year: 2024, rating: 8.1, genre: "Боевик, Комедия", description: "Уэйд Уилсон вступает в безумную команду с Логаном. Кроссовер вселенной Marvel.", posterEmoji: "⚔️🦸", isBlockbuster: true, premiereDate: "Июль 2024" },
+        { id: 4, title: "Вонка", year: 2023, rating: 7.6, genre: "Мюзикл, Фэнтези", description: "Молодой Вилли Вонка и его первые шаги к созданию шоколадной империи.", posterEmoji: "🍫🎩", isBlockbuster: false, premiereDate: "Декабрь 2023" },
+        { id: 5, title: "Фуриоса: Хроники Безумного Макса", year: 2024, rating: 7.9, genre: "Экшн, Постапокалипсис", description: "История воина Фуриосы до событий «Дороги ярости».", posterEmoji: "🔥🚛", isBlockbuster: true, premiereDate: "Май 2024" },
+        { id: 6, title: "Субстанция", year: 2024, rating: 7.4, genre: "Ужасы, Драма", description: "Телохоррор о зависимости от омолаживающего препарата.", posterEmoji: "💉🧬", isBlockbuster: false, premiereDate: "Сентябрь 2024" },
+        { id: 7, title: "Гладиатор 2", year: 2024, rating: 7.2, genre: "Исторический, Боевик", description: "Продолжение легендарного фильма Ридли Скотта. Новый герой в Колизее.", posterEmoji: "⚔️🛡️", isBlockbuster: true, premiereDate: "Ноябрь 2024" },
+        { id: 8, title: "Битлджус Битлджус", year: 2024, rating: 7.0, genre: "Комедия, Фэнтези", description: "Тим Бертон возвращает культового призрака. Новая глава хаоса.", posterEmoji: "👻🪲", isBlockbuster: false, premiereDate: "Сентябрь 2024" },
+        { id: 9, title: "Снегирь", year: 2023, rating: 7.3, genre: "Драма, Триллер", description: "Российский фильм о моряках и таинственном существе. Атмосферная драма.", posterEmoji: "⛴️🌊", isBlockbuster: false, premiereDate: "Июнь 2023" },
+        { id: 10, title: "Сто лет тому вперед", year: 2024, rating: 6.9, genre: "Приключения, Фантастика", description: "Экранизация повести Кира Булычева, современный взгляд на Алису Селезневу.", posterEmoji: "🚀🤖", isBlockbuster: true, premiereDate: "Апрель 2024" },
+        { id: 11, title: "Веном 3: Последний танец", year: 2024, rating: 6.7, genre: "Боевик, Фантастика", description: "Финальная часть трилогии с Эдди Броком и симбиотом.", posterEmoji: "🕷️🖤", isBlockbuster: true, premiereDate: "Октябрь 2024" },
+        { id: 12, title: "Тихое место: День первый", year: 2024, rating: 7.1, genre: "Ужасы, Триллер", description: "Приквел о начале вторжения существ, реагирующих на звук.", posterEmoji: "🔇😱", isBlockbuster: true, premiereDate: "Июнь 2024" },
+        { id: 13, title: "Анора", year: 2024, rating: 8.2, genre: "Драма, Комедия", description: "Золотая пальмовая ветвь 2024. История любви и столкновения миров.", posterEmoji: "💍🎰", isBlockbuster: false, premiereDate: "Октябрь 2024" },
+        { id: 14, title: "Бедные-несчастные", year: 2023, rating: 8.0, genre: "Фэнтези, Драма", description: "Сюрреалистическая история Беллы Бакстер, лауреат Оскара.", posterEmoji: "🧠🔪", isBlockbuster: false, premiereDate: "Январь 2024" },
+        { id: 15, title: "Министерство неджентльменских дел", year: 2024, rating: 7.3, genre: "Боевик, Шпионский", description: "Гай Ричи о секретной организации времен Второй мировой.", posterEmoji: "🕵️‍♂️💣", isBlockbuster: true, premiereDate: "Апрель 2024" }
+    ];
+
+    // вспомогательная функция: добавить поле "yearCategory" для фильтров
+    let currentFilter = "all";
+    let searchQuery = "";
+
+    // функция рендеринга карточек
+    function renderMovies() {
+        let filtered = [...moviesDatabase];
+        
+        // фильтр по категории (all / 2024 / high_rated / blockbuster)
+        if (currentFilter === "2024") {
+            filtered = filtered.filter(m => m.year === 2024);
+        } else if (currentFilter === "high_rated") {
+            filtered = filtered.filter(m => m.rating >= 7.5);
+        } else if (currentFilter === "blockbuster") {
+            filtered = filtered.filter(m => m.isBlockbuster === true);
+        }
+        
+        // поиск по названию и жанру
+        if (searchQuery.trim() !== "") {
+            const queryLower = searchQuery.trim().toLowerCase();
+            filtered = filtered.filter(m => 
+                m.title.toLowerCase().includes(queryLower) || 
+                m.genre.toLowerCase().includes(queryLower) ||
+                (m.description && m.description.toLowerCase().includes(queryLower))
+            );
+        }
+        
+        // сортировка по году и рейтингу (сначала новые, затем высокий рейтинг)
+        filtered.sort((a,b) => {
+            if (a.year !== b.year) return b.year - a.year;
+            return b.rating - a.rating;
+        });
+        
+        const container = document.getElementById("moviesContainer");
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="empty-state">🎞️ Фильмов не найдено. Попробуйте изменить фильтр или поиск.</div>`;
+            return;
+        }
+        
+        container.innerHTML = filtered.map(movie => `
+            <div class="movie-card" data-id="${movie.id}">
+                <div class="poster">
+                    <span style="font-size: 3rem;">${movie.posterEmoji || "🎬"}</span>
+                    <div class="badge-year">${movie.year}</div>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title">${escapeHtml(movie.title)}</div>
+                    <div class="movie-meta">
+                        <span class="rating">⭐ ${movie.rating}</span>
+                        <span class="genre">${movie.genre}</span>
+                    </div>
+                    <div class="desc">${escapeHtml(movie.description.length > 100 ? movie.description.slice(0,100)+"..." : movie.description)}</div>
+                    ${movie.premiereDate ? `<div class="premiere-badge">📅 Премьера: ${movie.premiereDate}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+        
+        // добавить обработчики кликов по карточкам (модалка)
+        document.querySelectorAll('.movie-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = parseInt(card.getAttribute('data-id'));
+                const movie = moviesDatabase.find(m => m.id === id);
+                if (movie) openModal(movie);
+            });
+        });
+    }
+    
+    // открыть модальное окно с детальной информацией
+    function openModal(movie) {
+        const modal = document.getElementById("movieModal");
+        document.getElementById("modalTitle").innerText = movie.title;
+        const modalBody = document.getElementById("modalBody");
+        modalBody.innerHTML = `
+            <div style="display:flex; gap:1rem; flex-direction:column;">
+                <div style="background:#1a1f2e; border-radius:24px; padding:1rem; text-align:center; font-size:3rem;">${movie.posterEmoji || "🎞️"}</div>
+                <p><strong>📅 Год:</strong> ${movie.year}</p>
+                <p><strong>⭐ Рейтинг:</strong> ${movie.rating} / 10</p>
+                <p><strong>🎭 Жанр:</strong> ${movie.genre}</p>
+                <p><strong>📖 Сюжет:</strong> ${escapeHtml(movie.description)}</p>
+                <p><strong>🗓️ Премьерный показ:</strong> ${movie.premiereDate || "Скоро / В прокате"}</p>
+                ${movie.isBlockbuster ? '<span style="background:#4f46e5; padding:6px 12px; border-radius:60px; align-self:flex-start;">💎 Блокбастер года</span>' : ''}
+                <hr style="border-color:#2d3348; margin: 0.5rem 0;">
+                <small>🎥 Актуальная информация о новинках кинопроката</small>
+            </div>
+        `;
+        modal.style.display = "flex";
+    }
+    
+    function closeModal() {
+        document.getElementById("movieModal").style.display = "none";
+    }
+    
+    // простая защита от XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // обновление статуса и анимация
+    function refreshData() {
+        const statusSpan = document.getElementById("updateStatus");
+        statusSpan.innerText = "Обновление...";
+        // имитация загрузки новых данных (на самом деле данные статичны, но добавим эффект свежести)
+        setTimeout(() => {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            statusSpan.innerText = `Обновлено в ${timeStr}`;
+            renderMovies();
+            // легкое уведомление
+            const btn = document.querySelector('.refresh-btn');
+            if(btn) btn.style.transform = 'scale(0.98)';
+            setTimeout(() => { if(btn) btn.style.transform = ''; }, 200);
+        }, 300);
+    }
+    
+    // инициализация фильтров и поиска
+    function initEventListeners() {
+        // кнопки фильтров
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const filterValue = btn.getAttribute('data-filter');
+                if (filterValue) {
+                    currentFilter = filterValue;
+                    // активировать стиль
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderMovies();
+                }
+            });
+        });
+        
+        // поиск
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderMovies();
+        });
+        
+        // кнопка обновления
+        const refreshButton = document.querySelector('.refresh-btn');
+        if (refreshButton) refreshButton.addEventListener('click', refreshData);
+        
+        // закрытие модалки
+        const modal = document.getElementById('movieModal');
+        const closeBtn = document.getElementById('closeModalBtn');
+        closeBtn.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        
+        // дополнительный эффект: обновление по нажатию Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+        });
+    }
+    
+    // ПЕРВИЧНЫЙ ЗАПУСК
+    function init() {
+        renderMovies();
+        initEventListeners();
+        // обновим статус актуальной датой
+        const now = new Date();
+        document.getElementById("updateStatus").innerText = `Обновлено в ${now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+    }
+    
+    init();
+</script>
+</body>
+</html>
